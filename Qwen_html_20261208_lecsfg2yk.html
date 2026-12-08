@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Маршрутный лист: Промпт-инжиниринг</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        /* Login Section */
+        .login-section {
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        .login-form {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .login-form h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .error-message {
+            color: #dc3545;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .team-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .team-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #1976d2;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .field-group {
+            margin-bottom: 20px;
+        }
+
+        .field-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .field-group textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .field-group input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        /* Checklist */
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checklist-item:hover {
+            background: #e3f2fd;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checklist-item.checked {
+            background: #d4edda;
+        }
+
+        /* Gallery */
+        .gallery-section {
+            display: none;
+            padding: 30px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .gallery-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .gallery-card h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .gallery-card p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .gallery-card .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        /* Teacher Comments */
+        .teacher-comment {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .teacher-comment h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .comment-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: inherit;
+        }
+
+        /* Export/Import */
+        .export-import {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+            
+            .login-section,
+            .main-content,
+            .gallery-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Маршрутный лист: Промпт-инжиниринг</h1>
+            <p>Практика: от промпта к прототипу</p>
+        </div>
+
+        <!-- Login Section -->
+        <div class="login-section" id="loginSection">
+            <div class="login-form">
+                <h2>Вход в систему</h2>
+                <div class="form-group">
+                    <label for="teamSelect">Выберите команду:</label>
+                    <select id="teamSelect">
+                        <option value="">-- Выберите команду --</option>
+                        <option value="team1">Команда 1</option>
+                        <option value="team2">Команда 2</option>
+                        <option value="team3">Команда 3</option>
+                        <option value="team4">Команда 4</option>
+                        <option value="team5">Команда 5</option>
+                        <option value="team6">Команда 6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="password">Пароль:</label>
+                    <input type="password" id="password" placeholder="Введите пароль команды">
+                </div>
+                <button class="btn" onclick="login()">Войти</button>
+                <div class="error-message" id="errorMessage">Неверный пароль!</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="team-info">
+                <span class="team-name" id="currentTeamName"></span>
+                <button class="btn btn-secondary" onclick="logout()" style="width: auto; padding: 8px 20px;">Выйти</button>
+            </div>
+
+            <!-- TZ Prompt Section -->
+            <div class="section">
+                <h3>Шаблон ТЗ-промпта для прототипа</h3>
+                
+                <div class="field-group">
+                    <label for="goal">Цель обучения: Что студент сможет сделать после взаимодействия?</label>
+                    <textarea id="goal" placeholder="Опишите цель обучения..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="audience">Целевая аудитория: Кто, какой уровень, какой язык?</label>
+                    <textarea id="audience" placeholder="Опишите целевую аудиторию..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="scenario">Сценарий: Как построено взаимодействие?</label>
+                    <textarea id="scenario" placeholder="Опишите сценарий взаимодействия..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="feedback">Обратная связь: Что показывать при верном и неверном действии?</label>
+                    <textarea id="feedback" placeholder="Опишите систему обратной связи..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="constraints">Ограничения: Объем, язык, без персональных данных</label>
+                    <textarea id="constraints" placeholder="Укажите ограничения..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="format">Формат результата: Например, HTML-страница</label>
+                    <textarea id="format" placeholder="Укажите формат результата..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="verification">Проверка: Как поймем, что прототип работает?</label>
+                    <textarea id="verification" placeholder="Опишите критерии проверки..."></textarea>
+                </div>
+            </div>
+
+            <!-- Prototype Link -->
+            <div class="section">
+                <h3>Ссылка на прототип</h3>
+                <div class="field-group">
+                    <label for="prototypeLink">GitHub ссылка на прототип:</label>
+                    <input type="url" id="prototypeLink" placeholder="https://github.com/...">
+                </div>
+            </div>
+
+            <!-- Prompt Passport -->
+            <div class="section">
+                <h3>Паспорт промпта</h3>
+                
+                <div class="field-group">
+                    <label for="taskStage">Задача и этап проекта: Что делали и для какого этапа?</label>
+                    <textarea id="taskStage" placeholder="Опишите задачу и этап..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="toolMode">Инструмент и режим: Какая модель или сервис, какой режим?</label>
+                    <textarea id="toolMode" placeholder="Укажите инструмент и режим..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="prompts">Промпты v1-v3: Тексты и что менялось?</label>
+                    <textarea id="prompts" placeholder="Опишите версии промптов..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="changes">Что изменилось: Чем результаты отличаются?</label>
+                    <textarea id="changes" placeholder="Опишите изменения..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="manualCheck">Проверено вручную: Источники, логика, соответствие ЦА</label>
+                    <textarea id="manualCheck" placeholder="Опишите ручную проверку..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="risks">Риски и ограничения: Какие могут быть риски и ограничения?</label>
+                    <textarea id="risks" placeholder="Опишите риски и ограничения..."></textarea>
+                </div>
+
+                <div class="field-group">
+                    <label for="decisions">Решения авторов: Что вы решили сами?</label>
+                    <textarea id="decisions" placeholder="Опишите ваши решения..."></textarea>
+                </div>
+            </div>
+
+            <!-- Checklist -->
+            <div class="section">
+                <h3>Чек-лист проверки прототипа</h3>
+                
+                <div class="checklist-item" onclick="toggleChecklist(this)">
+                    <input type="checkbox" id="check1">
+                    <label for="check1">Цель обучения реализована, а не просто получился "красивый прототип"</label>
+                </div>
+
+                <div class="checklist-item" onclick="toggleChecklist(this)">
+                    <input type="checkbox" id="check2">
+                    <label for="check2">Язык и уровень подходят целевой аудитории</label>
+                </div>
+
+                <div class="checklist-item" onclick="toggleChecklist(this)">
+                    <input type="checkbox" id="check3">
+                    <label for="check3">Обратная связь верна и полезна студенту</label>
+                </div>
+
+                <div class="checklist-item" onclick="toggleChecklist(this)">
+                    <input type="checkbox" id="check4">
+                    <label for="check4">Нет персональных данных, паролей и ключей в промпте и коде</label>
+                </div>
+
+                <div class="checklist-item" onclick="toggleChecklist(this)">
+                    <input type="checkbox" id="check5">
+                    <label for="check5">Записано, что сломалось и что доработать</label>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="section">
+                <h3>Действия</h3>
+                <button class="btn btn-success" onclick="completeWork()">Завершить работу</button>
+                <div class="export-import">
+                    <button class="btn" onclick="exportData()">Экспорт данных</button>
+                    <button class="btn" onclick="document.getElementById('importFile').click()">Импорт данных</button>
+                    <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(event)">
+                </div>
+                <button class="btn btn-secondary" onclick="downloadPassport()" style="margin-top: 10px;">Скачать паспорт промпта (PDF)</button>
+            </div>
+        </div>
+
+        <!-- Gallery Section -->
+        <div class="gallery-section" id="gallerySection">
+            <div class="team-info">
+                <span class="team-name">Галерея работ</span>
+                <button class="btn btn-secondary" onclick="backToWork()" style="width: auto; padding: 8px 20px;">Вернуться к работе</button>
+            </div>
+            
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Cards will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Modal for viewing work -->
+        <div class="modal" id="workModal">
+            <div class="modal-content">
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+                <div id="modalContent"></div>
+                <div class="teacher-comment" id="teacherCommentSection" style="display: none;">
+                    <h4>Комментарий преподавателя</h4>
+                    <textarea class="comment-input" id="teacherComment" placeholder="Добавьте комментарий..."></textarea>
+                    <button class="btn" onclick="saveTeacherComment()" style="margin-top: 10px;">Сохранить комментарий</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Passwords for teams (you can change these)
+        const teamPasswords = {
+            'team1': 'password1',
+            'team2': 'password2',
+            'team3': 'password3',
+            'team4': 'password4',
+            'team5': 'password5',
+            'team6': 'password6'
+        };
+
+        let currentTeam = null;
+        let isTeacher = false;
+
+        // Initialize data structure
+        function initializeData() {
+            if (!localStorage.getItem('routeSheetData')) {
+                const initialData = {};
+                for (let i = 1; i <= 6; i++) {
+                    initialData[`team${i}`] = {
+                        completed: false,
+                        data: {},
+                        teacherComment: ''
+                    };
+                }
+                localStorage.setItem('routeSheetData', JSON.stringify(initialData));
+            }
+        }
+
+        // Login function
+        function login() {
+            const team = document.getElementById('teamSelect').value;
+            const password = document.getElementById('password').value;
+            
+            if (!team) {
+                alert('Пожалуйста, выберите команду');
+                return;
+            }
+            
+            if (teamPasswords[team] === password) {
+                currentTeam = team;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('currentTeamName').textContent = 
+                    document.getElementById('teamSelect').options[document.getElementById('teamSelect').selectedIndex].text;
+                
+                loadData();
+            } else {
+                document.getElementById('errorMessage').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('errorMessage').style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            saveData();
+            currentTeam = null;
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('gallerySection').style.display = 'none';
+            document.getElementById('password').value = '';
+            document.getElementById('teamSelect').value = '';
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            if (!currentTeam) return;
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            allData[currentTeam].data = {
+                goal: document.getElementById('goal').value,
+                audience: document.getElementById('audience').value,
+                scenario: document.getElementById('scenario').value,
+                feedback: document.getElementById('feedback').value,
+                constraints: document.getElementById('constraints').value,
+                format: document.getElementById('format').value,
+                verification: document.getElementById('verification').value,
+                prototypeLink: document.getElementById('prototypeLink').value,
+                taskStage: document.getElementById('taskStage').value,
+                toolMode: document.getElementById('toolMode').value,
+                prompts: document.getElementById('prompts').value,
+                changes: document.getElementById('changes').value,
+                manualCheck: document.getElementById('manualCheck').value,
+                risks: document.getElementById('risks').value,
+                decisions: document.getElementById('decisions').value,
+                checklist: [
+                    document.getElementById('check1').checked,
+                    document.getElementById('check2').checked,
+                    document.getElementById('check3').checked,
+                    document.getElementById('check4').checked,
+                    document.getElementById('check5').checked
+                ]
+            };
+            
+            localStorage.setItem('routeSheetData', JSON.stringify(allData));
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            if (!currentTeam) return;
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            const teamData = allData[currentTeam].data;
+            
+            if (teamData) {
+                document.getElementById('goal').value = teamData.goal || '';
+                document.getElementById('audience').value = teamData.audience || '';
+                document.getElementById('scenario').value = teamData.scenario || '';
+                document.getElementById('feedback').value = teamData.feedback || '';
+                document.getElementById('constraints').value = teamData.constraints || '';
+                document.getElementById('format').value = teamData.format || '';
+                document.getElementById('verification').value = teamData.verification || '';
+                document.getElementById('prototypeLink').value = teamData.prototypeLink || '';
+                document.getElementById('taskStage').value = teamData.taskStage || '';
+                document.getElementById('toolMode').value = teamData.toolMode || '';
+                document.getElementById('prompts').value = teamData.prompts || '';
+                document.getElementById('changes').value = teamData.changes || '';
+                document.getElementById('manualCheck').value = teamData.manualCheck || '';
+                document.getElementById('risks').value = teamData.risks || '';
+                document.getElementById('decisions').value = teamData.decisions || '';
+                
+                if (teamData.checklist) {
+                    document.getElementById('check1').checked = teamData.checklist[0] || false;
+                    document.getElementById('check2').checked = teamData.checklist[1] || false;
+                    document.getElementById('check3').checked = teamData.checklist[2] || false;
+                    document.getElementById('check4').checked = teamData.checklist[3] || false;
+                    document.getElementById('check5').checked = teamData.checklist[4] || false;
+                    
+                    updateChecklistStyles();
+                }
+            }
+        }
+
+        // Toggle checklist item
+        function toggleChecklist(element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            updateChecklistStyles();
+            saveData();
+        }
+
+        // Update checklist styles
+        function updateChecklistStyles() {
+            const items = document.querySelectorAll('.checklist-item');
+            items.forEach(item => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                if (checkbox.checked) {
+                    item.classList.add('checked');
+                } else {
+                    item.classList.remove('checked');
+                }
+            });
+        }
+
+        // Complete work
+        function completeWork() {
+            if (!currentTeam) return;
+            
+            // Check if all required fields are filled
+            const requiredFields = ['goal', 'audience', 'scenario', 'feedback', 'constraints', 'format', 'verification'];
+            let allFilled = true;
+            
+            for (const field of requiredFields) {
+                if (!document.getElementById(field).value.trim()) {
+                    allFilled = false;
+                    break;
+                }
+            }
+            
+            if (!allFilled) {
+                alert('Пожалуйста, заполните все обязательные поля перед завершением работы');
+                return;
+            }
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            allData[currentTeam].completed = true;
+            localStorage.setItem('routeSheetData', JSON.stringify(allData));
+            
+            alert('Работа завершена! Теперь вы можете просмотреть галерею работ.');
+            showGallery();
+        }
+
+        // Show gallery
+        function showGallery() {
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('gallerySection').style.display = 'block';
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            const galleryGrid = document.getElementById('galleryGrid');
+            galleryGrid.innerHTML = '';
+            
+            for (const [teamId, teamInfo] of Object.entries(allData)) {
+                if (teamInfo.completed) {
+                    const card = document.createElement('div');
+                    card.className = 'gallery-card';
+                    card.onclick = () => showWorkDetails(teamId);
+                    
+                    const teamName = teamId.replace('team', 'Команда ');
+                    const goal = teamInfo.data.goal ? teamInfo.data.goal.substring(0, 100) + '...' : 'Нет данных';
+                    
+                    card.innerHTML = `
+                        <h4>${teamName}</h4>
+                        <p><strong>Цель обучения:</strong> ${goal}</p>
+                        <p><strong>Прототип:</strong> ${teamInfo.data.prototypeLink ? '<a href="' + teamInfo.data.prototypeLink + '" target="_blank">Ссылка</a>' : 'Нет ссылки'}</p>
+                        <span class="status completed">Завершено</span>
+                    `;
+                    
+                    galleryGrid.appendChild(card);
+                }
+            }
+            
+            if (galleryGrid.innerHTML === '') {
+                galleryGrid.innerHTML = '<p style="text-align: center; color: #666;">Пока нет завершенных работ</p>';
+            }
+        }
+
+        // Show work details
+        function showWorkDetails(teamId) {
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            const teamData = allData[teamId];
+            const modalContent = document.getElementById('modalContent');
+            
+            const teamName = teamId.replace('team', 'Команда ');
+            
+            modalContent.innerHTML = `
+                <h2>${teamName}</h2>
+                
+                <h3>Шаблон ТЗ-промпта</h3>
+                <p><strong>Цель обучения:</strong> ${teamData.data.goal || 'Не указано'}</p>
+                <p><strong>Целевая аудитория:</strong> ${teamData.data.audience || 'Не указано'}</p>
+                <p><strong>Сценарий:</strong> ${teamData.data.scenario || 'Не указано'}</p>
+                <p><strong>Обратная связь:</strong> ${teamData.data.feedback || 'Не указано'}</p>
+                <p><strong>Ограничения:</strong> ${teamData.data.constraints || 'Не указано'}</p>
+                <p><strong>Формат результата:</strong> ${teamData.data.format || 'Не указано'}</p>
+                <p><strong>Проверка:</strong> ${teamData.data.verification || 'Не указано'}</p>
+                
+                <h3>Ссылка на прототип</h3>
+                <p>${teamData.data.prototypeLink ? `<a href="${teamData.data.prototypeLink}" target="_blank">${teamData.data.prototypeLink}</a>` : 'Нет ссылки'}</p>
+                
+                <h3>Паспорт промпта</h3>
+                <p><strong>Задача и этап проекта:</strong> ${teamData.data.taskStage || 'Не указано'}</p>
+                <p><strong>Инструмент и режим:</strong> ${teamData.data.toolMode || 'Не указано'}</p>
+                <p><strong>Промпты v1-v3:</strong> ${teamData.data.prompts || 'Не указано'}</p>
+                <p><strong>Что изменилось:</strong> ${teamData.data.changes || 'Не указано'}</p>
+                <p><strong>Проверено вручную:</strong> ${teamData.data.manualCheck || 'Не указано'}</p>
+                <p><strong>Риски и ограничения:</strong> ${teamData.data.risks || 'Не указано'}</p>
+                <p><strong>Решения авторов:</strong> ${teamData.data.decisions || 'Не указано'}</p>
+                
+                <h3>Чек-лист проверки</h3>
+                <ul>
+                    <li>${teamData.data.checklist && teamData.data.checklist[0] ? '✓' : '✗'} Цель обучения реализована</li>
+                    <li>${teamData.data.checklist && teamData.data.checklist[1] ? '✓' : '✗'} Язык и уровень подходят ЦА</li>
+                    <li>${teamData.data.checklist && teamData.data.checklist[2] ? '✓' : '✗'} Обратная связь верна</li>
+                    <li>${teamData.data.checklist && teamData.data.checklist[3] ? '✓' : '✗'} Нет персональных данных</li>
+                    <li>${teamData.data.checklist && teamData.data.checklist[4] ? '✓' : '✗'} Записаны проблемы и доработки</li>
+                </ul>
+                
+                ${teamData.teacherComment ? `<div class="teacher-comment"><h4>Комментарий преподавателя</h4><p>${teamData.teacherComment}</p></div>` : ''}
+            `;
+            
+            document.getElementById('workModal').style.display = 'block';
+            
+            // Show teacher comment section if teacher
+            if (isTeacher) {
+                document.getElementById('teacherCommentSection').style.display = 'block';
+                document.getElementById('teacherComment').value = teamData.teacherComment || '';
+                document.getElementById('teacherComment').dataset.teamId = teamId;
+            } else {
+                document.getElementById('teacherCommentSection').style.display = 'none';
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('workModal').style.display = 'none';
+        }
+
+        // Save teacher comment
+        function saveTeacherComment() {
+            const teamId = document.getElementById('teacherComment').dataset.teamId;
+            const comment = document.getElementById('teacherComment').value;
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            allData[teamId].teacherComment = comment;
+            localStorage.setItem('routeSheetData', JSON.stringify(allData));
+            
+            alert('Комментарий сохранен!');
+            showWorkDetails(teamId); // Refresh modal
+        }
+
+        // Back to work
+        function backToWork() {
+            document.getElementById('gallerySection').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+        }
+
+        // Export data
+        function exportData() {
+            if (!currentTeam) return;
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            const teamData = allData[currentTeam];
+            
+            const dataStr = JSON.stringify(teamData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `${currentTeam}_route_sheet.json`;
+            link.click();
+        }
+
+        // Import data
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (!currentTeam) return;
+                    
+                    const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+                    allData[currentTeam] = importedData;
+                    localStorage.setItem('routeSheetData', JSON.stringify(allData));
+                    
+                    loadData();
+                    alert('Данные успешно импортированы!');
+                } catch (error) {
+                    alert('Ошибка при импорте данных. Убедитесь, что файл имеет правильный формат.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Download passport as PDF (simulated)
+        function downloadPassport() {
+            if (!currentTeam) return;
+            
+            const allData = JSON.parse(localStorage.getItem('routeSheetData'));
+            const teamData = allData[currentTeam].data;
+            
+            let content = `ПАСПОРТ ПРОМПТА\n\n`;
+            content += `Команда: ${document.getElementById('currentTeamName').textContent}\n\n`;
+            content += `Задача и этап проекта: ${teamData.taskStage || 'Не указано'}\n`;
+            content += `Инструмент и режим: ${teamData.toolMode || 'Не указано'}\n`;
+            content += `Промпты v1-v3: ${teamData.prompts || 'Не указано'}\n`;
+            content += `Что изменилось: ${teamData.changes || 'Не указано'}\n`;
+            content += `Проверено вручную: ${teamData.manualCheck || 'Не указано'}\n`;
+            content += `Риски и ограничения: ${teamData.risks || 'Не указано'}\n`;
+            content += `Решения авторов: ${teamData.decisions || 'Не указано'}\n`;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `passport_${currentTeam}.txt`;
+            link.click();
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeData();
+            
+            // Add event listeners for auto-save
+            const inputs = document.querySelectorAll('input, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('change', saveData);
+                input.addEventListener('input', saveData);
+            });
+        };
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('workModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+</body>
+</html>
